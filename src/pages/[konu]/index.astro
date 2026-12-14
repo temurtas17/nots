@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import { tumKonular, notUrl, okumaSuresi } from '../../lib/notlar';
+
+export async function getStaticPaths() {
+  const konular = await tumKonular();
+  return konular.map((k, i) => ({ params: { konu: k.slug }, props: { konu: k, no: i + 1 } }));
+}
+
+const { konu, no } = Astro.props;
+---
+
+<Base title={konu.title} description={konu.short}>
+  <div class="container">
+    <div class="head">
+      <a class="back" href="/#konular">← Tüm konular</a>
+      <p class="label">Konu {String(no).padStart(2, '0')}</p>
+      <h1 class="page-title">{konu.title}</h1>
+      <p class="page-intro">{konu.short}</p>
+      <p class="label progress" data-ilerleme={konu.notlar.map((n) => n.id).join(',')}></p>
+    </div>
+
+    <ol class="list">
+      {
+        konu.notlar.map((n, i) => (
+          <li data-not-id={n.id}>
+            <a href={notUrl(n)}>
+              <span class="i">{i + 1}</span>
+              <span class="body">
+                <span class="t">
+                  {n.data.title} <span class="done-mark" aria-label="okundu">✓</span>
+                </span>
+                <span class="d">{n.data.description}</span>
+              </span>
+              <span class="min">{okumaSuresi(n.body)} dk</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(1.5rem, 5vw, 3rem) 2rem;
+  }
+
+  .head .label {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .head .progress {
+    margin: 1.25rem 0 0;
+    color: var(--dg-ok-stroke);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .list a {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .i {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--accent);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .t {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .list a:hover .t {
+    color: var(--accent);
+  }
+
+  .d {
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+
+  .min {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+</style>

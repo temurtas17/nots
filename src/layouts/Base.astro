@@ -1,0 +1,131 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const site = 'Mülakat Notları';
+const { title, description = 'Teknik mülakata hazırlık için basit, görsellerle desteklenmiş ders notları.' } = Astro.props;
+const fullTitle = title ? `${title} · ${site}` : `${site} · Mustafa Temurtaş`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Mustafa Temurtaş" />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content={site} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="tr_TR" />
+    <meta name="generator" content={Astro.generator} />
+
+    <script is:inline>
+      // Tema tercihini sayfa çizilmeden önce uygula (yanıp sönmeyi önler).
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip sr-only" href="#main">İçeriğe geç</a>
+
+    <!-- Diyagramların ortak ok uçları -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z"></path>
+        </marker>
+        <marker id="ok-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z"></path>
+        </marker>
+        <marker id="ok-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z"></path>
+        </marker>
+      </defs>
+    </svg>
+
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container wide inner">
+        <p>© {year} <a href="https://temurtas.net">Mustafa Temurtaş</a></p>
+        <p>Kendim için tuttuğum notlar; hata görürseniz <a href="mailto:merhaba@temurtas.net">yazın</a>.</p>
+      </div>
+    </footer>
+
+    <script>
+      import { okunanlar } from '../lib/okundu';
+      // Okunan notları listelerde işaretle, konu ilerlemelerini yaz.
+      const done = okunanlar();
+      document.querySelectorAll<HTMLElement>('[data-not-id]').forEach((el) => {
+        el.classList.toggle('is-done', done.has(el.dataset.notId!));
+      });
+      document.querySelectorAll<HTMLElement>('[data-ilerleme]').forEach((el) => {
+        const ids = (el.dataset.ilerleme ?? '').split(',').filter(Boolean);
+        const n = ids.filter((id) => done.has(id)).length;
+        el.textContent = n ? `${n}/${ids.length} okundu` : '';
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  .skip:focus {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip: auto;
+    padding: 0.5rem 0.9rem;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: var(--radius);
+    z-index: 10;
+  }
+
+  .site-footer {
+    margin-top: clamp(4rem, 10vw, 6rem);
+    padding-block: 2rem 2.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+</style>

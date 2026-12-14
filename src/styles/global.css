@@ -1,0 +1,655 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #f7f6f2;
+  --bg-raised: #ffffff;
+  --ink: #17181a;
+  --ink-soft: #3b3d42;
+  --muted: #6b6e75;
+  --line: #e3e1da;
+  --accent: #1b5d6e;
+  --accent-soft: #e3eef0;
+  --selection: #cfe3e8;
+
+  /* Diyagram renkleri: kutular, vurgu, uyarı, doğru/yanlış */
+  --dg-stroke: #8d9097;
+  --dg-fill: #ffffff;
+  --dg-hl-fill: #dcebee;
+  --dg-hl-stroke: #1b5d6e;
+  --dg-warm-fill: #f8ead0;
+  --dg-warm-stroke: #a8650f;
+  --dg-ok-fill: #e0f0e4;
+  --dg-ok-stroke: #2f7d4a;
+  --dg-bad-fill: #f7e1dd;
+  --dg-bad-stroke: #b4442f;
+  /* Grafik serileri (dataviz referans paleti, doğrulandı) */
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+  --s6: #008a17;
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --measure: 44rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --radius: 6px;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #121315;
+  --bg-raised: #1a1b1e;
+  --ink: #ecebe7;
+  --ink-soft: #c9c8c3;
+  --muted: #9a9ca2;
+  --line: #2b2d31;
+  --accent: #7cc2d2;
+  --accent-soft: #1c2c31;
+  --selection: #24434b;
+  --dg-stroke: #6f7279;
+  --dg-fill: #1d1f22;
+  --dg-hl-fill: #1d3339;
+  --dg-hl-stroke: #7cc2d2;
+  --dg-warm-fill: #3a2d15;
+  --dg-warm-stroke: #e3a64e;
+  --dg-ok-fill: #1b3022;
+  --dg-ok-stroke: #6cc28a;
+  --dg-bad-fill: #3a1f1b;
+  --dg-bad-stroke: #e88b7a;
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+  --s5: #e24d8b;
+  --s6: #0aac23;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #121315;
+    --bg-raised: #1a1b1e;
+    --ink: #ecebe7;
+    --ink-soft: #c9c8c3;
+    --muted: #9a9ca2;
+    --line: #2b2d31;
+    --accent: #7cc2d2;
+    --accent-soft: #1c2c31;
+    --selection: #24434b;
+    --dg-stroke: #6f7279;
+    --dg-fill: #1d1f22;
+    --dg-hl-fill: #1d3339;
+    --dg-hl-stroke: #7cc2d2;
+    --dg-warm-fill: #3a2d15;
+    --dg-warm-stroke: #e3a64e;
+    --dg-ok-fill: #1b3022;
+    --dg-ok-stroke: #6cc28a;
+    --dg-bad-fill: #3a1f1b;
+    --dg-bad-stroke: #e88b7a;
+    --s1: #338ced;
+    --s2: #e76624;
+    --s3: #00a888;
+    --s4: #d28e05;
+    --s5: #e24d8b;
+    --s6: #0aac23;
+    color-scheme: dark;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 1.5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.15s, color 0.15s;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* ---------- Layout helpers ---------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.container.wide {
+  max-width: calc(64rem + var(--gutter) * 2);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.page-title {
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.page-intro {
+  margin-top: 1rem;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+  max-width: 38rem;
+}
+
+.back {
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+/* Okundu işareti (JS doldurur) */
+.done-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--dg-ok-fill);
+  color: var(--dg-ok-stroke);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+[data-not-id]:not(.is-done) .done-mark {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Prose (Markdown içerik) ---------- */
+.prose {
+  color: var(--ink-soft);
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+.prose h2 {
+  color: var(--ink);
+  font-size: 1.5rem;
+  margin-top: 2.75rem;
+}
+
+.prose h3 {
+  color: var(--ink);
+  font-size: 1.2rem;
+  margin-top: 2rem;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.75em;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25rem;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+/* Kod yazı tipinde bağlaçları kapat: => ve ++ olduğu gibi görünsün */
+.prose code,
+.prose pre,
+.dg text {
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--accent-soft);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.prose pre {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+
+/* Alıntı bloğu = not kutusu ("Kısaca", "İpucu" ...) */
+.prose blockquote {
+  margin: 1.5rem 0 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.prose blockquote > * + * {
+  margin-top: 0.6em;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 2.5rem;
+}
+
+/* Tablolar: dar ekranda yatay kayar */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--muted);
+}
+
+.prose th:first-child,
+.prose td:first-child {
+  padding-left: 0;
+}
+
+/* Kendini sına: tıklayınca açılan soru-cevap */
+.prose details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  padding: 0 1rem;
+}
+
+.prose details + details {
+  margin-top: 0.5rem;
+}
+
+.prose summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+  color: var(--ink);
+  font-weight: 550;
+  list-style-position: outside;
+  margin-left: 1rem;
+}
+
+.prose summary::marker {
+  color: var(--accent);
+}
+
+.prose details[open] {
+  padding-bottom: 0.9rem;
+}
+
+.prose details[open] summary {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.75rem;
+}
+
+.prose details > * + * {
+  margin-top: 0.75em;
+}
+
+/* ---------- Diyagramlar (Markdown içine gömülü SVG) ---------- */
+.prose figure.dg {
+  margin: 1.75rem 0 0;
+}
+
+.dg .scroll {
+  overflow-x: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.dg svg {
+  width: 100%;
+  height: auto;
+  min-width: 30rem;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.dg.narrow svg {
+  min-width: 0;
+  max-width: 26rem;
+}
+
+.dg figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.dg text {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  fill: var(--ink);
+}
+
+.dg .c {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dg .l {
+  dominant-baseline: central;
+}
+
+.dg .r {
+  text-anchor: end;
+  dominant-baseline: central;
+}
+
+.dg .sm {
+  font-size: 12px;
+}
+
+.dg .lg {
+  font-size: 16px;
+}
+
+.dg .b {
+  font-weight: 650;
+}
+
+.dg .mut {
+  fill: var(--muted);
+}
+
+.dg .acc {
+  fill: var(--dg-hl-stroke);
+}
+
+.dg .wrm {
+  fill: var(--dg-warm-stroke);
+}
+
+.dg .okt {
+  fill: var(--dg-ok-stroke);
+}
+
+.dg .badt {
+  fill: var(--dg-bad-stroke);
+}
+
+.dg .sans {
+  font-family: var(--font-body);
+}
+
+.dg .box {
+  fill: var(--dg-fill);
+  stroke: var(--dg-stroke);
+  stroke-width: 1.25;
+}
+
+.dg .box.hl {
+  fill: var(--dg-hl-fill);
+  stroke: var(--dg-hl-stroke);
+}
+
+.dg .box.warm {
+  fill: var(--dg-warm-fill);
+  stroke: var(--dg-warm-stroke);
+}
+
+.dg .box.ok {
+  fill: var(--dg-ok-fill);
+  stroke: var(--dg-ok-stroke);
+}
+
+.dg .box.bad {
+  fill: var(--dg-bad-fill);
+  stroke: var(--dg-bad-stroke);
+}
+
+.dg .box.ghost {
+  fill: none;
+  stroke-dasharray: 4 4;
+}
+
+.dg .area {
+  fill: var(--accent-soft);
+  stroke: none;
+}
+
+.dg .ln {
+  fill: none;
+  stroke: var(--dg-stroke);
+  stroke-width: 1.5;
+}
+
+.dg .ln.hl {
+  stroke: var(--dg-hl-stroke);
+  stroke-width: 2;
+}
+
+.dg .ln.warm {
+  stroke: var(--dg-warm-stroke);
+  stroke-width: 2;
+}
+
+.dg .ln.ok {
+  stroke: var(--dg-ok-stroke);
+  stroke-width: 2;
+}
+
+.dg .ln.bad {
+  stroke: var(--dg-bad-stroke);
+  stroke-width: 2;
+}
+
+.dg .ln.dash {
+  stroke-dasharray: 5 4;
+}
+
+.dg .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.dg .arr {
+  marker-end: url(#ok);
+}
+
+.dg .arr.hl {
+  marker-end: url(#ok-hl);
+}
+
+.dg .arr.warm {
+  marker-end: url(#ok-warm);
+}
+
+.dg .dot {
+  fill: var(--dg-hl-stroke);
+}
+
+/* Grafik serileri: çizgi (.s) ve nokta (.f) */
+.dg .s {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dg .f {
+  stroke: var(--bg-raised);
+  stroke-width: 2;
+}
+
+.dg .s.s1 { stroke: var(--s1); }
+.dg .f.s1 { fill: var(--s1); }
+.dg .s.s2 { stroke: var(--s2); }
+.dg .f.s2 { fill: var(--s2); }
+.dg .s.s3 { stroke: var(--s3); }
+.dg .f.s3 { fill: var(--s3); }
+.dg .s.s4 { stroke: var(--s4); }
+.dg .f.s4 { fill: var(--s4); }
+.dg .s.s5 { stroke: var(--s5); }
+.dg .f.s5 { fill: var(--s5); }
+.dg .s.s6 { stroke: var(--s6); }
+.dg .f.s6 { fill: var(--s6); }
+
+/* Ok uçları (Base.astro'daki gizli SVG'de tanımlı) */
+#ok path {
+  fill: var(--dg-stroke);
+}
+
+#ok-hl path {
+  fill: var(--dg-hl-stroke);
+}
+
+#ok-warm path {
+  fill: var(--dg-warm-stroke);
+}
+
+/* ---------- Kod blokları: Shiki çift tema ---------- */
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}
+
+.astro-code {
+  border: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  @view-transition {
+    navigation: none;
+  }
+}

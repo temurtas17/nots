@@ -1,0 +1,328 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { tumKonular, notUrl, konuUrl, parcala, okumaSuresi } from '../../lib/notlar';
+
+export async function getStaticPaths() {
+  const konular = await tumKonular();
+  return konular.flatMap((konu) =>
+    konu.notlar.map((not, i) => ({
+      params: { konu: konu.slug, not: parcala(not.id).slug },
+      props: { konu, not, i },
+    })),
+  );
+}
+
+const { konu, not, i } = Astro.props;
+const { Content, headings } = await render(not);
+const toc = headings.filter((h) => h.depth === 2);
+const prev = konu.notlar[i - 1];
+const next = konu.notlar[i + 1];
+---
+
+<Base title={not.data.title} description={not.data.description}>
+  <div class="container wide layout">
+    <aside class="side" aria-label={`${konu.title} notları`}>
+      <a class="side-konu" href={konuUrl(konu.slug)}>{konu.title}</a>
+      <ol>
+        {
+          konu.notlar.map((n) => (
+            <li data-not-id={n.id}>
+              <a href={notUrl(n)} aria-current={n.id === not.id ? 'page' : undefined}>
+                {n.data.title} <span class="done-mark" aria-label="okundu">✓</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </aside>
+
+    <article>
+      <a class="back" href={konuUrl(konu.slug)}>← {konu.title}</a>
+      <header>
+        <p class="label">Not {i + 1} / {konu.notlar.length} · {okumaSuresi(not.body)} dk</p>
+        <h1 class="page-title">{not.data.title}</h1>
+        <p class="page-intro">{not.data.description}</p>
+        {
+          toc.length > 2 && (
+            <nav class="toc" aria-label="Bu notta">
+              <p class="label">Bu notta</p>
+              <ol>
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <div class="done-row">
+        <button class="done-btn" type="button" data-id={not.id} aria-pressed="false">
+          <span class="box" aria-hidden="true"></span>
+          <span class="txt">Okudum</span>
+        </button>
+      </div>
+
+      <nav class="pager" aria-label="Önceki ve sonraki not">
+        {
+          prev ? (
+            <a class="prev" href={notUrl(prev)}>
+              <span class="label">← Önceki</span>
+              <span>{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a class="next" href={notUrl(next)}>
+              <span class="label">Sonraki →</span>
+              <span>{next.data.title}</span>
+            </a>
+          ) : (
+            <a class="next" href="/#konular">
+              <span class="label">Konu bitti →</span>
+              <span>Tüm konular</span>
+            </a>
+          )
+        }
+      </nav>
+    </article>
+  </div>
+</Base>
+
+<script>
+  import { okunanlar, okunduYap } from '../../lib/okundu';
+
+  const btn = document.querySelector<HTMLButtonElement>('.done-btn');
+  if (btn) {
+    const id = btn.dataset.id!;
+    const sync = (done: boolean) => {
+      btn.setAttribute('aria-pressed', String(done));
+      btn.querySelector('.txt')!.textContent = done ? 'Okundu olarak işaretlendi' : 'Okudum';
+      document.querySelectorAll<HTMLElement>(`[data-not-id="${CSS.escape(id)}"]`).forEach((el) => {
+        el.classList.toggle('is-done', done);
+      });
+    };
+    sync(okunanlar().has(id));
+    btn.addEventListener('click', () => {
+      const done = btn.getAttribute('aria-pressed') !== 'true';
+      okunduYap(id, done);
+      sync(done);
+    });
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    padding-top: clamp(1.5rem, 5vw, 2.5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .layout {
+      grid-template-columns: 14rem minmax(0, var(--measure));
+      justify-content: center;
+    }
+  }
+
+  .side {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .side {
+      display: block;
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      max-height: calc(100dvh - 3rem);
+      overflow-y: auto;
+      font-size: 0.875rem;
+    }
+  }
+
+  .side-konu {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .side ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--line);
+  }
+
+  .side li a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.35rem 0 0.35rem 0.85rem;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+
+  .side li a:hover {
+    color: var(--ink);
+  }
+
+  .side li a[aria-current='page'] {
+    border-left-color: var(--accent);
+    color: var(--ink);
+    font-weight: 550;
+  }
+
+  header {
+    margin-top: 1.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  header > .label {
+    margin-bottom: 0.75rem;
+  }
+
+  .toc {
+    margin-top: 1.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    font-size: 0.9375rem;
+  }
+
+  .toc .label {
+    margin-bottom: 0.5rem;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    columns: 2 14rem;
+    column-gap: 2rem;
+  }
+
+  .toc li {
+    break-inside: avoid;
+    padding-block: 0.15rem;
+  }
+
+  .toc li::marker {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .toc a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+  }
+
+  .prose {
+    margin-top: 2rem;
+  }
+
+  .done-row {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .done-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-raised);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  .done-btn:hover {
+    border-color: var(--dg-ok-stroke);
+  }
+
+  .done-btn .box {
+    display: grid;
+    place-items: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1.5px solid var(--muted);
+    border-radius: 4px;
+  }
+
+  .done-btn[aria-pressed='true'] {
+    border-color: var(--dg-ok-stroke);
+    background: var(--dg-ok-fill);
+  }
+
+  .done-btn[aria-pressed='true'] .box {
+    border-color: var(--dg-ok-stroke);
+    background: var(--dg-ok-stroke);
+  }
+
+  .done-btn[aria-pressed='true'] .box::after {
+    content: '';
+    width: 0.3rem;
+    height: 0.55rem;
+    margin-top: -0.1rem;
+    border: solid var(--bg-raised);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+
+  .pager a:hover {
+    border-color: var(--accent);
+  }
+
+  .pager .next {
+    text-align: right;
+  }
+
+  @media (max-width: 30rem) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

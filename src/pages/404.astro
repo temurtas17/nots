@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Sayfa bulunamadı">
+  <div class="container wrap">
+    <p class="label">404</p>
+    <h1 class="page-title">Sayfa bulunamadı</h1>
+    <p class="page-intro">Aradığınız not taşınmış ya da hiç var olmamış olabilir.</p>
+    <p class="links"><a href="/">Tüm konulara dön</a></p>
+  </div>
+</Base>
+
+<style>
+  .wrap {
+    padding-top: clamp(3rem, 10vw, 7rem);
+  }
+
+  .label {
+    margin-bottom: 1rem;
+    color: var(--accent);
+  }
+
+  .links {
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import { tumKonular, konuUrl, okumaSuresi } from '../lib/notlar';
+
+const konular = await tumKonular();
+const toplamNot = konular.reduce((n, k) => n + k.notlar.length, 0);
+const toplamDk = konular.reduce((n, k) => n + k.notlar.reduce((m, x) => m + okumaSuresi(x.body), 0), 0);
+---
+
+<Base>
+  <div class="container wide">
+    <section class="hero">
+      <p class="label">Teknik mülakat hazırlığı</p>
+      <h1 class="page-title">Mülakat notları</h1>
+      <p class="page-intro">
+        Bir yazılımcıya teknik mülakatta sorulabilecek konuların temel ve basit anlatımı. Her not kısa bir özetle başlar,
+        şekillerle anlatır ve sonunda kendini sınaman için soru-cevaplarla biter.
+      </p>
+      <p class="stats label">{konular.length} konu · {toplamNot} not · yaklaşık {Math.round(toplamDk / 60)} saatlik okuma</p>
+    </section>
+
+    <section id="konular" aria-labelledby="konular-baslik">
+      <h2 id="konular-baslik" class="sr-only">Konular</h2>
+      <ol class="grid">
+        {
+          konular.map((k, i) => (
+            <li>
+              <a class="card" href={konuUrl(k.slug)}>
+                <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="title">{k.title}</span>
+                <span class="desc">{k.short}</span>
+                <span class="meta">
+                  <span>{k.notlar.length} not</span>
+                  <span class="progress" data-ilerleme={k.notlar.map((n) => n.id).join(',')} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="how">
+      <h2>Nasıl çalışılır?</h2>
+      <ul>
+        <li>Konuları sırayla değil, ihtiyacına göre oku. Zamanın azsa her notun başındaki <strong>Kısaca</strong> kutusu ve sonundaki <strong>Kendini sına</strong> soruları yeter.</li>
+        <li>Bir notu bitirince altındaki <strong>Okudum</strong> düğmesine bas; ilerlemen bu tarayıcıda saklanır ve konu kartlarında görünür.</li>
+        <li>Cevapları sesli anlatmayı dene. Mülakatta bilmek kadar anlatabilmek de ölçülür.</li>
+        <li>Bir haftalık çalışma planı: <a href="/mulakat-hazirligi/son-hafta-plani/">Son hafta planı</a>.</li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 8vw, 4.5rem) clamp(2rem, 5vw, 3rem);
+  }
+
+  .hero .label:first-child {
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .stats {
+    margin-top: 1.5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 1.25rem 1.25rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-raised);
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+
+  .card:hover {
+    color: inherit;
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .desc {
+    flex: 1;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .progress {
+    color: var(--dg-ok-stroke);
+  }
+
+  .how {
+    max-width: var(--measure);
+    margin-top: clamp(3rem, 8vw, 4.5rem);
+  }
+
+  .how h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .how ul {
+    padding-left: 1.25rem;
+    color: var(--ink-soft);
+  }
+
+  .how li + li {
+    margin-top: 0.5rem;
+  }
+</style>

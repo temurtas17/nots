@@ -44,7 +44,7 @@ Mülakattan önce 5–6 hikâyeyi STAR ile yaz. Her biri birden çok soruya uyar
 - **Sıfırdan kurmak / sahiplik:** Arnavutköy Belediyesi'nin CKAN tabanlı açık veri portalını kurulum, tema, veri aktarımı ve entegrasyon dahil yaklaşık iki ayda kurmak.
 - **Büyük ve uzun soluklu sistem:** Karayolları için geliştirilen, Kamu Bilişim Zirvesi Başarı Ödülü alan GTBYS'de iki yıldır Angular arayüzü ve Node.js/PostgreSQL servisleri üzerinde çalışmak. Bir performans iyileştirmesi, zor bir hata ya da bir özellik hikâyesi buradan çıkar.
 - **Devralınan sistem / bakım:** MEB'in 81 ili kapsayan MEBCBS sisteminde altı aylık bakım ve destek: başkasının yazdığı kodu anlamak, canlıda sorun çözmek.
-- **Kendi kendine öğrenme ve uçtan uca iş:** Kişisel mobil oyun (Zigsum): Expo/React Native, mağazaya hazırlık, kendi alan adı ve sayfaları.
+- **Kendi kendine öğrenme ve uçtan uca iş:** Kişisel mobil oyun (Safe & Sum): Expo/React Native, mağazaya hazırlık, kendi alan adı ve sayfaları.
 
 Her biri için sayıları önceden hatırla: kaç kullanıcı, kaç kayıt, ne kadar hızlandı, kaç günde bitti.
 
